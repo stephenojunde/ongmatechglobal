@@ -109,7 +109,7 @@ export default function OngmatechWebsite() {
           className="container mx-auto px-4 sm:px-6 lg:px-8"
           aria-label="Primary Navigation"
         >
-          <div className="flex items-center justify-between h-20">
+          <div className="flex items-center justify-between h-24">
             <motion.a
               href="#top"
               onClick={(e) => {
@@ -123,10 +123,12 @@ export default function OngmatechWebsite() {
               <Image
                 src="/images/ongmatech-logo.jpeg"
                 alt="ONGMATECH GLOBAL LTD"
-                width={58}
-                height={48}
+                width={82}
+                height={68}
+                priority
                 referrerPolicy="no-referrer"
-                className="h-12 w-auto object-contain"
+                style={{ width: 'auto' }}
+                className="h-[68px] w-auto object-contain"
               />
             </motion.a>
 
@@ -741,10 +743,11 @@ export default function OngmatechWebsite() {
                 <Image
                   src="/images/ongmatech-logo.jpeg"
                   alt="ONGMATECH GLOBAL LTD"
-                  width={58}
-                  height={48}
+                  width={82}
+                  height={68}
                   referrerPolicy="no-referrer"
-                  className="h-12 w-auto object-contain"
+                  style={{ width: 'auto' }}
+                  className="h-[68px] w-auto object-contain"
                 />
               </div>
               <p className="text-lg font-medium mb-4 text-white/90">

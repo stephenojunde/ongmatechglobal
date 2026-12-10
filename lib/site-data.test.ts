@@ -8,6 +8,7 @@ import {
   filterGalleryItems,
   validateProjectInquiry,
   buildWhatsAppInquiryUrl,
+  buildStructuredDataJsonLd,
 } from './site-data';
 
 test('site catalog includes all 7 construction and engineering services', () => {
@@ -66,3 +67,16 @@ test('buildWhatsAppInquiryUrl generates a properly encoded wa.me URL', () => {
   assert.ok(url.startsWith('https://wa.me/2347013884157?text='));
   assert.ok(url.includes(encodeURIComponent('Adebayo Ogunlesi')));
 });
+
+test('buildStructuredDataJsonLd returns valid Schema.org JSON-LD graph with all 7 services', () => {
+  const jsonLd = buildStructuredDataJsonLd('https://example.com/');
+  assert.equal(jsonLd['@context'], 'https://schema.org');
+  assert.equal(jsonLd['@graph'].length, 2);
+  const org = jsonLd['@graph'][0] as {
+    name: string;
+    hasOfferCatalog: { itemListElement: unknown[] };
+  };
+  assert.equal(org.name, 'ONGMATECH GLOBAL LTD');
+  assert.equal(org.hasOfferCatalog.itemListElement.length, 7);
+});
+

@@ -433,3 +433,69 @@ export function buildWhatsAppInquiryUrl(input: ProjectInquiryInput): string {
     text
   )}`;
 }
+
+export function buildStructuredDataJsonLd(siteUrl: string) {
+  const cleanUrl = siteUrl.replace(/\/$/, '');
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': ['GeneralContractor', 'HomeAndConstructionBusiness'],
+        '@id': `${cleanUrl}/#organization`,
+        name: CONTACT_INFO.companyName,
+        slogan: CONTACT_INFO.tagline,
+        url: cleanUrl,
+        logo: `${cleanUrl}/images/ongmatech-logo.jpeg`,
+        image: `${cleanUrl}/images/hero-bg.jpg`,
+        description:
+          'Professional construction, engineering, electrical, ELV, metal fabrication, plumbing, and smart home automation solutions delivered with quality and excellence.',
+        telephone: '+2347013884157',
+        email: CONTACT_INFO.email,
+        address: {
+          '@type': 'PostalAddress',
+          streetAddress: CONTACT_INFO.address,
+          addressLocality: 'Alimosho, Lagos',
+          addressCountry: 'NG',
+        },
+        openingHoursSpecification: {
+          '@type': 'OpeningHoursSpecification',
+          dayOfWeek: [
+            'Monday',
+            'Tuesday',
+            'Wednesday',
+            'Thursday',
+            'Friday',
+            'Saturday',
+            'Sunday',
+          ],
+          opens: '00:00',
+          closes: '23:59',
+        },
+        sameAs: [CONTACT_INFO.whatsappUrl],
+        hasOfferCatalog: {
+          '@type': 'OfferCatalog',
+          name: 'Construction & Engineering Services',
+          itemListElement: SERVICES.map((service, index) => ({
+            '@type': 'Offer',
+            position: index + 1,
+            itemOffered: {
+              '@type': 'Service',
+              name: service.title,
+              description: service.description,
+            },
+          })),
+        },
+      },
+      {
+        '@type': 'WebSite',
+        '@id': `${cleanUrl}/#website`,
+        url: cleanUrl,
+        name: `${CONTACT_INFO.companyName} — Construction & Smart Technology`,
+        publisher: {
+          '@id': `${cleanUrl}/#organization`,
+        },
+      },
+    ],
+  };
+}
+
