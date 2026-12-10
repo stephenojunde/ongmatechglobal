@@ -12,6 +12,7 @@ import {
   Hammer,
   Droplet,
   ChevronRight,
+  ChevronDown,
   Sparkles,
   Star,
   CircleCheck,
@@ -21,18 +22,27 @@ import {
   Menu,
   X,
   Send,
+  MessageCircle,
+  Quote,
+  HelpCircle,
 } from 'lucide-react';
 import {
   CONTACT_INFO,
   HERO_STATS,
   EXCELLENCE_PILLARS,
   SERVICES,
+  GALLERY_CATEGORIES,
   GALLERY_ITEMS,
+  GalleryCategoryFilter,
+  filterGalleryItems,
   WHY_CHOOSE_US,
+  TESTIMONIALS,
+  FAQ_ITEMS,
   ProjectInquiryInput,
 } from '@/lib/site-data';
 import ProjectInquiryModal from './ProjectInquiryModal';
 import GalleryLightboxModal from './GalleryLightboxModal';
+import InlineEstimatorAndQuoteCard from './InlineEstimatorAndQuoteCard';
 
 function renderServiceIcon(
   iconName:
@@ -78,15 +88,26 @@ export default function OngmatechWebsite() {
   const [selectedService, setSelectedService] = useState<string>(
     'Building Construction'
   );
-  const [activeLightboxIndex, setActiveLightboxIndex] = useState<number | null>(
-    null
-  );
+  const [activeGalleryCategory, setActiveGalleryCategory] =
+    useState<GalleryCategoryFilter>('All');
+  const [activeLightboxId, setActiveLightboxId] = useState<string | null>(null);
+  const [openFaqId, setOpenFaqId] = useState<string>(FAQ_ITEMS[0].id);
   const [activePolicyModal, setActivePolicyModal] = useState<
     'privacy' | 'terms' | null
   >(null);
   const [recentInquiries, setRecentInquiries] = useState<
     Array<ProjectInquiryInput & { id: string }>
   >([]);
+
+  const filteredGallery = filterGalleryItems(
+    GALLERY_ITEMS,
+    activeGalleryCategory
+  );
+
+  const activeLightboxIndex =
+    activeLightboxId !== null
+      ? GALLERY_ITEMS.findIndex((g) => g.id === activeLightboxId)
+      : -1;
 
   const scrollToSection = (id: string) => {
     const el = document.getElementById(id);
@@ -104,12 +125,12 @@ export default function OngmatechWebsite() {
   return (
     <div className="min-h-screen bg-white text-slate-900 scroll-smooth">
       {/* Top Navigation Bar */}
-      <header className="sticky top-0 z-40 bg-white/80 backdrop-blur-xl border-b border-slate-200/60 shadow-lg shadow-black/5">
+      <header className="sticky top-0 z-40 bg-white/85 backdrop-blur-xl border-b border-slate-200/60 shadow-lg shadow-black/5">
         <nav
           className="container mx-auto px-4 sm:px-6 lg:px-8"
           aria-label="Primary Navigation"
         >
-          <div className="flex items-center justify-between h-24">
+          <div className="flex items-center justify-between gap-8 h-24">
             <motion.a
               href="#top"
               onClick={(e) => {
@@ -142,13 +163,6 @@ export default function OngmatechWebsite() {
               </button>
               <button
                 type="button"
-                onClick={() => scrollToSection('why-us')}
-                className="text-slate-700 hover:text-slate-950 font-medium transition-all hover:scale-105 whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                Why Us
-              </button>
-              <button
-                type="button"
                 onClick={() => scrollToSection('gallery')}
                 className="text-slate-700 hover:text-slate-950 font-medium transition-all hover:scale-105 whitespace-nowrap shrink-0 cursor-pointer"
               >
@@ -156,8 +170,32 @@ export default function OngmatechWebsite() {
               </button>
               <button
                 type="button"
+                onClick={() => scrollToSection('why-us')}
+                className="text-slate-700 hover:text-slate-950 font-medium transition-all hover:scale-105 whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                Why Us
+              </button>
+              <button
+                type="button"
+                onClick={() => scrollToSection('testimonials')}
+                className="text-slate-700 hover:text-slate-950 font-medium transition-all hover:scale-105 whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                Reviews
+              </button>
+              <button
+                type="button"
+                onClick={() => scrollToSection('faq')}
+                className="text-slate-700 hover:text-slate-950 font-medium transition-all hover:scale-105 whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                FAQ
+              </button>
+            </div>
+
+            <div className="hidden md:flex items-center shrink-0">
+              <button
+                type="button"
                 onClick={() => scrollToSection('contact')}
-                className="bg-gradient-to-r from-blue-600 to-blue-700 text-white font-medium px-8 py-3 rounded-full hover:shadow-lg hover:scale-105 transition-all duration-300 whitespace-nowrap shrink-0 cursor-pointer"
+                className="bg-gradient-to-r from-blue-600 to-blue-700 text-white font-medium px-8 py-3 rounded-full hover:shadow-lg hover:scale-105 transition-all duration-200 whitespace-nowrap shrink-0 cursor-pointer"
               >
                 Contact Us
               </button>
@@ -195,6 +233,13 @@ export default function OngmatechWebsite() {
               </button>
               <button
                 type="button"
+                onClick={() => scrollToSection('gallery')}
+                className="block w-full text-left px-4 py-3 text-slate-800 hover:bg-slate-100 rounded-lg font-medium transition-colors"
+              >
+                Gallery
+              </button>
+              <button
+                type="button"
                 onClick={() => scrollToSection('why-us')}
                 className="block w-full text-left px-4 py-3 text-slate-800 hover:bg-slate-100 rounded-lg font-medium transition-colors"
               >
@@ -202,10 +247,17 @@ export default function OngmatechWebsite() {
               </button>
               <button
                 type="button"
-                onClick={() => scrollToSection('gallery')}
+                onClick={() => scrollToSection('testimonials')}
                 className="block w-full text-left px-4 py-3 text-slate-800 hover:bg-slate-100 rounded-lg font-medium transition-colors"
               >
-                Gallery
+                Reviews
+              </button>
+              <button
+                type="button"
+                onClick={() => scrollToSection('faq')}
+                className="block w-full text-left px-4 py-3 text-slate-800 hover:bg-slate-100 rounded-lg font-medium transition-colors"
+              >
+                FAQ
               </button>
               <button
                 type="button"
@@ -371,7 +423,7 @@ export default function OngmatechWebsite() {
         {/* What We Offer / Services Section */}
         <section
           id="services"
-          className="scroll-mt-20 py-20 sm:py-32 bg-gradient-to-b from-white to-slate-50/80"
+          className="scroll-mt-24 py-20 sm:py-32 bg-gradient-to-b from-white to-slate-50/80"
         >
           <div className="container mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center mb-20">
@@ -453,10 +505,10 @@ export default function OngmatechWebsite() {
           </div>
         </section>
 
-        {/* Our Work / Gallery Section */}
-        <section id="gallery" className="scroll-mt-20 py-20 sm:py-32 bg-white">
+        {/* Improvement 4: Our Work / Gallery Section with Category Filtering & Case Study Details */}
+        <section id="gallery" className="scroll-mt-24 py-20 sm:py-32 bg-white">
           <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="text-center mb-16">
+            <div className="text-center mb-10">
               <div className="inline-flex items-center gap-2 bg-blue-500/10 backdrop-blur-xl border border-blue-500/20 rounded-full px-6 py-3 mb-4 shadow-lg">
                 <Building2 className="w-4 h-4 text-blue-600" />
                 <span className="text-sm text-blue-600 font-medium">
@@ -469,33 +521,70 @@ export default function OngmatechWebsite() {
               </h2>
 
               <p className="text-xl text-slate-600 max-w-2xl mx-auto">
-                Showcasing our commitment to quality and innovation
+                Showcasing our commitment to quality and innovation across
+                residential and commercial projects
               </p>
             </div>
 
+            {/* Interactive Category Filter Tabs */}
+            <div
+              className="flex flex-wrap items-center justify-center gap-2 mb-12"
+              role="tablist"
+              aria-label="Filter projects by category"
+            >
+              {GALLERY_CATEGORIES.map((cat) => {
+                const isActive = activeGalleryCategory === cat;
+                return (
+                  <button
+                    type="button"
+                    role="tab"
+                    key={cat}
+                    aria-selected={isActive}
+                    onClick={() => setActiveGalleryCategory(cat)}
+                    className={`px-5 py-2.5 rounded-full text-sm font-semibold transition-all whitespace-nowrap shrink-0 cursor-pointer ${
+                      isActive
+                        ? 'bg-blue-600 text-white shadow-md shadow-blue-600/25'
+                        : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                    }`}
+                  >
+                    {cat}
+                  </button>
+                );
+              })}
+            </div>
+
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {GALLERY_ITEMS.map((item, idx) => (
+              {filteredGallery.map((item) => (
                 <button
                   type="button"
                   key={item.id}
-                  onClick={() => setActiveLightboxIndex(idx)}
+                  onClick={() => setActiveLightboxId(item.id)}
                   aria-label={`View project details for ${item.title}`}
-                  className="relative h-80 rounded-2xl overflow-hidden group border border-slate-200/60 shadow-xl text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                  className="relative h-80 rounded-2xl overflow-hidden group bg-slate-900 border border-slate-200/70 shadow-xl text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
                 >
                   <Image
                     src={item.image}
                     alt={item.alt}
                     fill
+                    loading="eager"
                     sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                     referrerPolicy="no-referrer"
                     className="object-cover group-hover:scale-110 transition-transform duration-500"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-200 flex items-end p-8">
-                    <div className="bg-white/10 backdrop-blur-xl border border-white/30 rounded-xl p-4 w-full">
-                      <h3 className="text-white text-xl mb-1 font-semibold">
+                  {/* Permanent measured contrast scrim so case study info is always readable */}
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent flex items-end p-6">
+                    <div className="bg-black/45 group-hover:bg-black/60 backdrop-blur-md border border-white/25 rounded-xl p-4 w-full transition-colors">
+                      <div className="flex items-center gap-1.5 text-xs text-blue-300 font-medium mb-1">
+                        <span>{item.location}</span>
+                        <span aria-hidden="true">·</span>
+                        <span>{item.timeline}</span>
+                      </div>
+                      <h3 className="text-white text-lg font-bold mb-0.5">
                         {item.title}
                       </h3>
-                      <p className="text-white/90 text-sm">{item.subtitle}</p>
+                      <p className="text-white/85 text-xs leading-snug">
+                        {item.subtitle}
+                      </p>
                     </div>
                   </div>
                 </button>
@@ -507,7 +596,7 @@ export default function OngmatechWebsite() {
         {/* Why Choose Us Section */}
         <section
           id="why-us"
-          className="scroll-mt-20 py-20 sm:py-32 relative overflow-hidden"
+          className="scroll-mt-24 py-20 sm:py-32 relative overflow-hidden"
         >
           <div className="absolute inset-0 bg-gradient-to-br from-blue-900 via-blue-800 to-blue-900" />
           <div
@@ -559,10 +648,138 @@ export default function OngmatechWebsite() {
           </div>
         </section>
 
-        {/* Get In Touch / Contact Section */}
+        {/* Improvement 1: Client Testimonials & Case Study Outcomes Section */}
+        <section
+          id="testimonials"
+          className="scroll-mt-24 py-20 sm:py-32 bg-slate-50/80 border-b border-slate-200/60"
+        >
+          <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="text-center mb-16">
+              <div className="inline-flex items-center gap-2 bg-blue-500/10 backdrop-blur-xl border border-blue-500/20 rounded-full px-6 py-3 mb-4 shadow-lg">
+                <Quote className="w-4 h-4 text-blue-600" />
+                <span className="text-sm text-blue-600 font-medium">
+                  Client Testimonials
+                </span>
+              </div>
+
+              <h2 className="text-4xl sm:text-5xl font-bold mb-6 bg-gradient-to-r from-blue-600 to-blue-800 bg-clip-text text-transparent">
+                Trusted by Homeowners &amp; Developers
+              </h2>
+
+              <p className="text-xl text-slate-600 max-w-2xl mx-auto">
+                Real feedback and measurable outcomes from residential,
+                commercial, and estate clients across Lagos
+              </p>
+            </div>
+
+            <div className="grid lg:grid-cols-3 gap-8 max-w-6xl mx-auto">
+              {TESTIMONIALS.map((t) => (
+                <div
+                  key={t.id}
+                  className="bg-white rounded-2xl p-8 shadow-lg border border-slate-200/80 flex flex-col justify-between"
+                >
+                  <div>
+                    <div className="flex items-center gap-1 text-amber-500 mb-4" aria-label="5 out of 5 stars">
+                      <Star className="w-4 h-4 fill-amber-400 text-amber-400" />
+                      <Star className="w-4 h-4 fill-amber-400 text-amber-400" />
+                      <Star className="w-4 h-4 fill-amber-400 text-amber-400" />
+                      <Star className="w-4 h-4 fill-amber-400 text-amber-400" />
+                      <Star className="w-4 h-4 fill-amber-400 text-amber-400" />
+                    </div>
+
+                    <p className="text-xs font-semibold text-blue-700 mb-3">
+                      {t.outcomeMetric}
+                    </p>
+
+                    <blockquote className="text-slate-700 text-sm leading-relaxed mb-6">
+                      &ldquo;{t.quote}&rdquo;
+                    </blockquote>
+                  </div>
+
+                  <div className="pt-5 border-t border-slate-100">
+                    <div className="font-bold text-slate-900">
+                      {t.clientName}
+                    </div>
+                    <div className="text-xs text-slate-500 mt-0.5">
+                      <span>{t.role}, {t.organization}</span>
+                      <span aria-hidden="true"> · </span>
+                      <span>{t.location}</span>
+                    </div>
+                    <div className="text-xs font-medium text-slate-700 mt-2">
+                      Project: {t.projectDelivered}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Improvement 5: Frequently Asked Questions (FAQ) Section */}
+        <section id="faq" className="scroll-mt-24 py-20 sm:py-28 bg-white">
+          <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="max-w-4xl mx-auto">
+              <div className="text-center mb-14">
+                <div className="inline-flex items-center gap-2 bg-blue-500/10 backdrop-blur-xl border border-blue-500/20 rounded-full px-6 py-3 mb-4 shadow-lg">
+                  <HelpCircle className="w-4 h-4 text-blue-600" />
+                  <span className="text-sm text-blue-600 font-medium">
+                    Frequently Asked Questions
+                  </span>
+                </div>
+
+                <h2 className="text-4xl sm:text-5xl font-bold mb-4 bg-gradient-to-r from-blue-600 to-blue-800 bg-clip-text text-transparent">
+                  Answers to Common Project Questions
+                </h2>
+
+                <p className="text-lg text-slate-600">
+                  Everything you need to know about our site inspections,
+                  warranties, coverage areas, and engineering process
+                </p>
+              </div>
+
+              <div className="space-y-4">
+                {FAQ_ITEMS.map((faq) => {
+                  const isOpen = openFaqId === faq.id;
+                  return (
+                    <div
+                      key={faq.id}
+                      className="rounded-2xl border border-slate-200/90 bg-slate-50/50 overflow-hidden transition-colors"
+                    >
+                      <button
+                        type="button"
+                        aria-expanded={isOpen}
+                        onClick={() =>
+                          setOpenFaqId(isOpen ? '' : faq.id)
+                        }
+                        className="w-full flex items-center justify-between gap-4 px-6 py-5 text-left font-semibold text-slate-900 hover:bg-slate-100/80 transition-colors cursor-pointer"
+                      >
+                        <span className="text-base sm:text-lg">
+                          {faq.question}
+                        </span>
+                        <ChevronDown
+                          className={`w-5 h-5 text-blue-600 shrink-0 transition-transform duration-200 ${
+                            isOpen ? 'rotate-180' : ''
+                          }`}
+                        />
+                      </button>
+
+                      {isOpen && (
+                        <div className="px-6 pb-5 pt-1 text-sm sm:text-base text-slate-600 leading-relaxed border-t border-slate-200/60 bg-white">
+                          {faq.answer}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Improvement 2: Get In Touch / Contact Section with Embedded Quote Form & Cost Estimator */}
         <section
           id="contact"
-          className="scroll-mt-20 py-20 sm:py-32 bg-gradient-to-b from-slate-50 to-white"
+          className="scroll-mt-24 py-20 sm:py-32 bg-gradient-to-b from-slate-50 to-white"
         >
           <div className="container mx-auto px-4 sm:px-6 lg:px-8">
             <div className="max-w-6xl mx-auto">
@@ -584,9 +801,9 @@ export default function OngmatechWebsite() {
                 </p>
               </div>
 
-              <div className="grid lg:grid-cols-2 gap-12 items-stretch">
-                {/* Left Card: Contact Information */}
-                <div className="relative bg-gradient-to-br from-blue-600 to-blue-800 text-white rounded-3xl p-10 shadow-2xl overflow-hidden border border-blue-400/20 flex flex-col justify-between">
+              <div className="grid lg:grid-cols-12 gap-10 items-stretch">
+                {/* Left Card: Contact Information (5 columns) */}
+                <div className="lg:col-span-5 relative bg-gradient-to-br from-blue-600 to-blue-800 text-white rounded-3xl p-8 sm:p-10 shadow-2xl overflow-hidden border border-blue-400/20 flex flex-col justify-between">
                   <div className="absolute inset-0 bg-white/5 backdrop-blur-sm pointer-events-none" />
                   <div className="relative z-10">
                     <h3 className="text-3xl font-bold mb-8">
@@ -669,64 +886,30 @@ export default function OngmatechWebsite() {
                       </motion.a>
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={() => openInquiryForService('Building Construction')}
-                      className="mt-4 w-full bg-white text-blue-700 hover:bg-blue-50 font-semibold rounded-xl py-3 px-4 inline-flex items-center justify-center gap-2 transition-colors shadow-lg cursor-pointer"
-                    >
-                      <Send className="w-4 h-4" />
-                      <span>Request Project Quote Online</span>
-                    </button>
+                    {recentInquiries.length > 0 && (
+                      <div className="mt-5 pt-4 border-t border-white/20 text-xs text-blue-100 flex items-center justify-between">
+                        <span>
+                          Latest Logged:{' '}
+                          <strong className="text-white">
+                            {recentInquiries[0].service}
+                          </strong>
+                        </span>
+                        <span className="font-mono text-yellow-300 font-semibold">
+                          {recentInquiries[0].id}
+                        </span>
+                      </div>
+                    )}
                   </div>
                 </div>
 
-                {/* Right Card: Our Services Interactive List */}
-                <div className="bg-white/95 backdrop-blur-md rounded-3xl p-10 shadow-xl border border-slate-200/70 flex flex-col justify-between">
-                  <div>
-                    <h3 className="text-3xl font-bold mb-8 text-slate-900">
-                      Our Services
-                    </h3>
-
-                    <div className="grid gap-4">
-                      {SERVICES.map((service) => (
-                        <button
-                          type="button"
-                          key={service.id}
-                          onClick={() => openInquiryForService(service.title)}
-                          className="w-full flex items-center justify-between gap-4 p-4 rounded-xl hover:bg-slate-50 transition-colors group text-left cursor-pointer"
-                        >
-                          <div className="flex items-center gap-4">
-                            <div
-                              className={`w-10 h-10 ${service.contactIconBg} rounded-lg flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform`}
-                            >
-                              {renderServiceIcon(
-                                service.iconName,
-                                `w-5 h-5 ${service.contactIconText}`
-                              )}
-                            </div>
-                            <span className="text-slate-700 font-medium group-hover:text-slate-950 transition-colors">
-                              {service.shortTitle}
-                            </span>
-                          </div>
-                          <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-blue-600 group-hover:translate-x-0.5 transition-all" />
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  {recentInquiries.length > 0 && (
-                    <div className="mt-6 pt-4 border-t border-slate-200/80 text-xs text-slate-600 flex items-center justify-between">
-                      <span>
-                        Latest Request:{' '}
-                        <strong className="text-slate-900">
-                          {recentInquiries[0].service}
-                        </strong>
-                      </span>
-                      <span className="font-mono text-blue-600 font-semibold">
-                        {recentInquiries[0].id}
-                      </span>
-                    </div>
-                  )}
+                {/* Right Card: Embedded Inline Quote Form & Interactive Cost Estimator (7 columns) */}
+                <div className="lg:col-span-7 flex">
+                  <InlineEstimatorAndQuoteCard
+                    selectedService={selectedService}
+                    onInquirySubmitted={(inquiry) =>
+                      setRecentInquiries((prev) => [inquiry, ...prev])
+                    }
+                  />
                 </div>
               </div>
             </div>
@@ -775,15 +958,6 @@ export default function OngmatechWebsite() {
                 <li>
                   <button
                     type="button"
-                    onClick={() => scrollToSection('why-us')}
-                    className="hover:text-white transition-colors cursor-pointer"
-                  >
-                    Why Choose Us
-                  </button>
-                </li>
-                <li>
-                  <button
-                    type="button"
                     onClick={() => scrollToSection('gallery')}
                     className="hover:text-white transition-colors cursor-pointer"
                   >
@@ -793,10 +967,37 @@ export default function OngmatechWebsite() {
                 <li>
                   <button
                     type="button"
+                    onClick={() => scrollToSection('why-us')}
+                    className="hover:text-white transition-colors cursor-pointer"
+                  >
+                    Why Choose Us
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => scrollToSection('testimonials')}
+                    className="hover:text-white transition-colors cursor-pointer"
+                  >
+                    Client Reviews
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => scrollToSection('faq')}
+                    className="hover:text-white transition-colors cursor-pointer"
+                  >
+                    FAQ
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
                     onClick={() => scrollToSection('contact')}
                     className="hover:text-white transition-colors cursor-pointer"
                   >
-                    Contact
+                    Contact &amp; Estimator
                   </button>
                 </li>
               </ul>
@@ -847,7 +1048,21 @@ export default function OngmatechWebsite() {
         </div>
       </footer>
 
-      {/* Project Inquiry Modal */}
+      {/* Improvement 3: Floating WhatsApp Quick-Chat Button */}
+      <a
+        href={CONTACT_INFO.whatsappQuickChatUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Chat with ONGMATECH GLOBAL LTD on WhatsApp"
+        className="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2.5 bg-green-600 hover:bg-green-700 text-white font-semibold px-4 py-3 rounded-full shadow-2xl shadow-green-900/30 border border-white/20 transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-400"
+      >
+        <MessageCircle className="w-5 h-5 fill-white/20" />
+        <span className="hidden sm:inline text-sm whitespace-nowrap">
+          Chat on WhatsApp
+        </span>
+      </a>
+
+      {/* Project Inquiry Modal (triggered from Service cards or Lightbox) */}
       <ProjectInquiryModal
         key={selectedService}
         isOpen={inquiryModalOpen}
@@ -861,25 +1076,25 @@ export default function OngmatechWebsite() {
       {/* Gallery Lightbox Modal */}
       <GalleryLightboxModal
         item={
-          activeLightboxIndex !== null
+          activeLightboxIndex >= 0
             ? GALLERY_ITEMS[activeLightboxIndex]
             : null
         }
-        onClose={() => setActiveLightboxIndex(null)}
-        onPrev={() =>
-          setActiveLightboxIndex((prev) =>
-            prev === null
-              ? null
-              : (prev - 1 + GALLERY_ITEMS.length) % GALLERY_ITEMS.length
-          )
-        }
-        onNext={() =>
-          setActiveLightboxIndex((prev) =>
-            prev === null ? null : (prev + 1) % GALLERY_ITEMS.length
-          )
-        }
+        onClose={() => setActiveLightboxId(null)}
+        onPrev={() => {
+          if (activeLightboxIndex < 0) return;
+          const prevIdx =
+            (activeLightboxIndex - 1 + GALLERY_ITEMS.length) %
+            GALLERY_ITEMS.length;
+          setActiveLightboxId(GALLERY_ITEMS[prevIdx].id);
+        }}
+        onNext={() => {
+          if (activeLightboxIndex < 0) return;
+          const nextIdx = (activeLightboxIndex + 1) % GALLERY_ITEMS.length;
+          setActiveLightboxId(GALLERY_ITEMS[nextIdx].id);
+        }}
         onRequestSimilar={(title) => {
-          setActiveLightboxIndex(null);
+          setActiveLightboxId(null);
           openInquiryForService(title);
         }}
       />

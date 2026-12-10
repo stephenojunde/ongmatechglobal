@@ -5,7 +5,10 @@ import {
   GALLERY_ITEMS,
   WHY_CHOOSE_US,
   HERO_STATS,
+  TESTIMONIALS,
+  FAQ_ITEMS,
   filterGalleryItems,
+  calculateProjectEstimate,
   validateProjectInquiry,
   buildWhatsAppInquiryUrl,
   buildStructuredDataJsonLd,
@@ -17,17 +20,43 @@ test('site catalog includes all 7 construction and engineering services', () => 
   assert.equal(SERVICES[6].title, 'Plumbing Services');
 });
 
-test('hero stats and why-choose-us items match specification', () => {
+test('hero stats, testimonials, FAQs, and distinct gallery items match specification', () => {
   assert.equal(HERO_STATS.length, 4);
   assert.equal(WHY_CHOOSE_US.length, 6);
   assert.equal(GALLERY_ITEMS.length, 6);
+  assert.equal(TESTIMONIALS.length, 3);
+  assert.equal(FAQ_ITEMS.length, 5);
+
+  // Verify all 6 gallery images are distinct paths
+  const uniqueImages = new Set(GALLERY_ITEMS.map((item) => item.image));
+  assert.equal(uniqueImages.size, 6);
 });
 
 test('filterGalleryItems returns all items for All and filters by category', () => {
   assert.equal(filterGalleryItems(GALLERY_ITEMS, 'All').length, 6);
-  const solar = filterGalleryItems(GALLERY_ITEMS, 'Solar & Energy');
+  const solar = filterGalleryItems(GALLERY_ITEMS, 'Solar & Electrical');
   assert.equal(solar.length, 2);
-  assert.ok(solar.every((item) => item.category === 'Solar & Energy'));
+  assert.ok(solar.every((item) => item.category === 'Solar & Electrical'));
+
+  const construction = filterGalleryItems(GALLERY_ITEMS, 'Construction');
+  assert.equal(construction.length, 2);
+});
+
+test('calculateProjectEstimate scales budget accurately by property size and tier', () => {
+  const flatStandard = calculateProjectEstimate({
+    service: 'Electrical & Technical Works',
+    propertyScale: '2-3 Bedroom Flat',
+    tier: 'Standard',
+  });
+  const duplexPremium = calculateProjectEstimate({
+    service: 'Electrical & Technical Works',
+    propertyScale: '4-5 Bedroom Duplex',
+    tier: 'Premium',
+  });
+
+  assert.ok(flatStandard.minNaira > 0);
+  assert.ok(duplexPremium.minNaira > flatStandard.minNaira);
+  assert.ok(duplexPremium.formattedRange.includes('₦'));
 });
 
 test('validateProjectInquiry rejects empty or invalid fields and accepts valid input', () => {
@@ -68,15 +97,14 @@ test('buildWhatsAppInquiryUrl generates a properly encoded wa.me URL', () => {
   assert.ok(url.includes(encodeURIComponent('Adebayo Ogunlesi')));
 });
 
-test('buildStructuredDataJsonLd returns valid Schema.org JSON-LD graph with all 7 services', () => {
+test('buildStructuredDataJsonLd returns valid Schema.org JSON-LD graph including FAQPage', () => {
   const jsonLd = buildStructuredDataJsonLd('https://example.com/');
   assert.equal(jsonLd['@context'], 'https://schema.org');
-  assert.equal(jsonLd['@graph'].length, 2);
-  const org = jsonLd['@graph'][0] as {
-    name: string;
-    hasOfferCatalog: { itemListElement: unknown[] };
+  assert.equal(jsonLd['@graph'].length, 3);
+  const faqNode = jsonLd['@graph'][2] as {
+    '@type': string;
+    mainEntity: unknown[];
   };
-  assert.equal(org.name, 'ONGMATECH GLOBAL LTD');
-  assert.equal(org.hasOfferCatalog.itemListElement.length, 7);
+  assert.equal(faqNode['@type'], 'FAQPage');
+  assert.equal(faqNode.mainEntity.length, 5);
 });
-

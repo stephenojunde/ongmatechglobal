@@ -78,16 +78,18 @@ export default function GalleryLightboxModal({
 
             <div className="p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
               <div>
-                <div className="flex items-center gap-2 text-xs text-blue-400 font-medium mb-1">
+                <div className="flex flex-wrap items-center gap-2 text-xs text-blue-400 font-medium mb-1">
                   <span>{item.category}</span>
                   <span aria-hidden="true">·</span>
                   <span className="inline-flex items-center gap-1">
                     <MapPin className="w-3.5 h-3.5" />
                     {item.location}
                   </span>
+                  <span aria-hidden="true">·</span>
+                  <span>{item.timeline}</span>
                 </div>
                 <h3 id="lightbox-title" className="text-2xl font-bold text-white">
-                  {item.title}
+                  {item.title} — {item.deliverableMetric}
                 </h3>
                 <p className="text-sm text-slate-300 mt-1">{item.scope}</p>
               </div>
@@ -95,7 +97,7 @@ export default function GalleryLightboxModal({
               <button
                 type="button"
                 onClick={() => onRequestSimilar(item.title)}
-                className="inline-flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold px-6 py-3 rounded-full shadow-lg transition-colors whitespace-nowrap shrink-0"
+                className="inline-flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold px-6 py-3 rounded-full shadow-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <Wrench className="w-4 h-4" />
                 Request Similar Project
